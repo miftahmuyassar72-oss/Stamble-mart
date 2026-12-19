@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STAMBLE MART by Abidmiftah</title>
+<style>
+  :root {
+    --primary: #ff5722;
+    --secondary: #00bcd4;
+    --accent: #ffeb3b;
+    --dark: #1a1a2e;
+    --light: #ffffff;
+    --merah: #e53935;
+    --putih: #fafafa;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #16213e; color: #fff;
+  }
+
+  /* WATERMARK WAJIB DI SETIAP HALAMAN */
+  .watermark {
+    position: fixed; bottom: 8px; right: 12px; z-index: 9999;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.8px;
+    color: rgba(255,255,255,0.92);
+    background: linear-gradient(135deg, rgba(255,87,34,0.85), rgba(233,30,99,0.85));
+    padding: 4px 12px; border-radius: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    pointer-events: none; border: 1px solid rgba(255,255,255,0.4);
+  }
+
+  /* PERINGATAN ORIENTASI PORTRAIT */
+  #rotate-warning {
+    display: none; position: fixed; inset: 0; z-index: 10000;
+    background: linear-gradient(135deg, #d32f2f, #ff6f00);
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px;
+  }
+  #rotate-warning .phone-icon {
+    font-size: 64px; animation: rotatePhone 1.8s infinite ease-in-out; margin-bottom: 16px;
+  }
+  @keyframes rotatePhone {
+    0%, 20% { transform: rotate(0deg); }
+    50%, 70% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @media screen and (orientation: portrait) and (max-width: 900px) {
+    #rotate-warning { display: flex !important; }
+  }
+
+  /* CONTAINER HALAMAN */
+  .screen {
+    display: none; width: 100vw; height: 100vh; position: relative;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* BUTTON STYLES */
+  .btn {
+    border: none; border-radius: 14px; padding: 12px 24px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.28);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.28); }
+  .btn-primary { background: linear-gradient(180deg, #ff9800, #f57c00); color: #fff; }
+  .btn-green { background: linear-gradient(180deg, #4caf50, #2e7d32); color: #fff; }
+  .btn-blue { background: linear-gradient(180deg, #29b6f6, #0288d1); color: #fff; }
+  .btn-red { background: linear-gradient(180deg, #ef5350, #c62828); color: #fff; }
+  .btn-wa { background: linear-gradient(180deg, #25d366, #128c7e); color: #fff; }
+  .btn-sm { padding: 8px 16px; font-size: 14px; border-radius: 10px; }
+
+  /* HALAMAN 1: SAMPUL & EDUKASI */
+  #screen-1 {
+    background: linear-gradient(135deg, #ff4e50 0%, #f9d423 50%, #00c6ff 100%);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .bg-anim {
+    position: absolute; inset: 0; overflow: hidden; opacity: 0.25; pointer-events: none;
+    font-size: 42px;
+  }
+  .bg-float {
+    position: absolute; animation: floatItem 8s linear infinite;
+  }
+  @keyframes floatItem {
+    0% { transform: translateY(110vh) rotate(0deg); }
+    100% { transform: translateY(-20vh) rotate(360deg); }
+  }
+  .cover-card {
+    position: relative; z-index: 2; background: rgba(255,255,255,0.95);
+    color: #222; border-radius: 20px; width: 92%; max-width: 900px;
+    max-height: 90vh; display: flex; flex-direction: column;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3); overflow: hidden;
+    border: 4px solid #fff;
+  }
+  .cover-header {
+    background: linear-gradient(90deg, #e53935, #ff9800, #e53935);
+    color: #fff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .cover-title { font-size: 28px; font-weight: 900; letter-spacing: 1px; text-shadow: 2px 2px 0 rgba(0,0,0,0.25); }
+  .cover-body {
+    padding: 16px 22px; overflow-y: auto; flex: 1; font-size: 14px; line-height: 1.55;
+  }
+  .edu-box {
+    background: #fff8e1; border-left: 5px solid #ff9800; padding: 12px 16px;
+    border-radius: 8px; margin-top: 8px;
+  }
+  .edu-box h3 { margin: 0 0 8px 0; color: #e65100; font-size: 16px; }
+  .edu-box ol { margin: 6px 0 0 18px; padding: 0; }
+  .edu-box li { margin-bottom: 6px; }
+  .cover-footer {
+    padding: 10px 20px; background: #f5f5f5; display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid #ddd;
+  }
+
+  /* HALAMAN 2: INPUT NAMA */
+  #screen-2 {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .card-box {
+    background: #fff; color: #222; border-radius: 20px; padding: 28px 34px;
+    width: 90%; max-width: 500px; text-align: center;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+  }
+  .input-name {
+    width: 100%; padding: 14px 16px; font-size: 18px; font-weight: 700;
+    border: 3px solid #ddd; border-radius: 12px; margin: 14px 0; text-align: center;
+    outline: none;
+  }
+  .input-name:focus { border-color: #667eea; }
+
+  /* HALAMAN 3: KUSTOMISASI AVATAR */
+  #screen-3 {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    padding: 12px 20px;
+  }
+  .cust-layout {
+    display: flex; gap: 16px; width: 100%; height: 100%; max-height: calc(100vh - 24px);
+    align-items: stretch;
+  }
+  .cust-preview {
+    flex: 0 0 38%; background: rgba(255,255,255,0.92); border-radius: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 12px; color: #222; box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+  .cust-controls {
+    flex: 1; background: rgba(255,255,255,0.95); border-radius: 18px;
+    padding: 14px 18px; color: #222; overflow-y: auto;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+  .opt-group { margin-bottom: 10px; }
+  .opt-group label { display: block; font-weight: 800; font-size: 13px; color: #333; margin-bottom: 4px; }
+  .opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 6px 12px; border-radius: 20px; border: 2px solid #ccc;
+    background: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: #0072ff; color: #fff; border-color: #0072ff; }
+  .color-dot {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #999; cursor: pointer;
+  }
+  .color-dot.active { box-shadow: 0 0 0 3px #0072ff; transform: scale(1.1); }
+
+  /* HALAMAN 4: LAYAR SIAP MULAI */
+  #screen-4 {
+    background: linear-gradient(135deg, #11998e, #38ef7d);
+    padding: 14px 22px; align-items: center; justify-content: center;
+  }
+  .ready-grid {
+    display: flex; gap: 20px; width: 100%; max-width: 960px; align-items: center;
+    background: rgba(255,255,255,0.94); color: #222; border-radius: 22px;
+    padding: 18px 24px; box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+  }
+  .level-badges {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0;
+  }
+  .lvl-badge {
+    background: #f0f4f8; border-radius: 10px; padding: 6px 8px; font-size: 11px;
+    font-weight: 700; border-left: 4px solid #11998e;
+  }
+
+  /* HALAMAN 5: GAME ARENA */
+  #screen-5 {
+    background: #0f3460; position: relative;
+  }
+  #gameCanvas {
+    width: 100%; height: 100%; display: block;
+  }
+  .hud-top {
+    position: fixed; top: 8px; left: 10px; right: 10px; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none;
+  }
+  .hud-pill {
+    background: rgba(0,0,0,0.68); color: #fff; padding: 6px 14px;
+    border-radius: 20px; font-weight: 800; font-size: 13px;
+    border: 1px solid rgba(255,255,255,0.3); pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  /* KONTROL SENTUH VIRTUAL */
+  .touch-controls {
+    position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 60;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    pointer-events: none;
+  }
+  .dpad, .action-pad {
+    display: flex; gap: 10px; pointer-events: auto;
+  }
+  .ctrl-btn {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: rgba(255,255,255,0.28); border: 2px solid rgba(255,255,255,0.75);
+    color: #fff; font-size: 22px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px); cursor: pointer;
+  }
+  .ctrl-btn:active { background: rgba(255,235,59,0.7); color: #000; transform: scale(0.92); }
+  .ctrl-btn-wide {
+    width: auto; padding: 0 22px; border-radius: 30px; font-size: 15px;
+    background: rgba(255,87,34,0.82);
+  }
+
+  /* GERBANG MATEMATIKA MODAL */
+  #math-gate {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.72); align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  #math-gate.active { display: flex; }
+  .gate-box {
+    background: linear-gradient(135deg, #fff8e1, #ffe0b2); color: #222;
+    border-radius: 22px; padding: 20px 28px; text-align: center;
+    max-width: 560px; width: 92%; border: 5px solid #ff9800;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+  }
+  .gate-question { font-size: 36px; font-weight: 900; color: #e65100; margin: 10px 0 16px 0; }
+  .gate-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .gate-ans {
+    background: #fff; border: 3px solid #ff9800; border-radius: 14px;
+    padding: 14px; font-size: 24px; font-weight: 900; cursor: pointer;
+    color: #333; transition: all 0.12s;
+  }
+  .gate-ans:hover { background: #ff9800; color: #fff; transform: scale(1.04); }
+
+  /* HALAMAN AKHIR: POSTER KELULUSAN */
+  #screen-end {
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .poster-card {
+    background: linear-gradient(135deg, #fff, #fff8e1); color: #222;
+    border-radius: 22px; padding: 18px 26px; max-width: 720px; width: 95%;
+    border: 5px solid #ff9800; box-shadow: 0 16px 50px rgba(0,0,0,0.5);
+    display: flex; gap: 20px; align-items: center;
+  }
+  .poster-info { flex: 1; }
+  .poster-status {
+    display: inline-block; padding: 6px 14px; border-radius: 20px;
+    font-weight: 900; font-size: 14px; margin-bottom: 8px; color: #fff;
+  }
+  .status-win { background: #2e7d32; }
+  .status-lose { background: #c62828; }
+</style>
+</head>
+<body>
+
+<!-- WATERMARK WAJIB DI SETIAP HALAMAN -->
+<div class="watermark">by Abidmiftah</div>
+
+<!-- PERINGATAN ORIENTASI PORTRAIT -->
+<div id="rotate-warning">
+  <div class="phone-icon">📱</div>
+  <h2 style="margin:0 0 8px 0;">Putar HP ke Posisi LANDSCAPE</h2>
+  <p style="margin:0; max-width:300px; font-size:15px;">Agar permainan <b>STAMBLE MART</b> tidak terhalang tombol browser Chrome, silakan miringkan HP Anda ke posisi mendatar.</p>
+</div>
+
+<!-- HALAMAN 1: SAMPUL & EDUKASI -->
+<div id="screen-1" class="screen active">
+  <div class="bg-anim" id="bg-anim"></div>
+  <div class="cover-card">
+    <div class="cover-header">
+      <div>
+        <div class="cover-title">🏆 STAMBLE MART</div>
+        <div style="font-size:12px; font-weight:700; opacity:0.95;">Petualangan 9 Level Seru • Nuansa 17-an & Minimarket</div>
+      </div>
+      <div style="font-size:12px; font-weight:800; background:rgba(0,0,0,0.25); padding:5px 12px; border-radius:20px;">by Abidmiftah</div>
+    </div>
+    <div class="cover-body">
+      <div class="edu-box">
+        <h3>📘 Saya membuat permainan ini sekedar hiburan</h3>
+        <p style="margin:0 0 6px 0; font-weight:700;">Langkah 1: Menentukan Konsep &amp; Aturan Main Setiap Game.</p>
+        <p style="margin:0 0 6px 0;">Sebelum membuka aplikasi pembuat game, pecah setiap ide permainan menjadi aturan main (gameplay) yang singkat dan mudah dipahami dalam hitungan detik:</p>
+        <ol>
+          <li><b>Game Balap Karung (Sack Race):</b> Tujuan mencapai garis finis lebih dulu tanpa kehabisan tenaga. Cara bermain: tahan tombol/layar untuk mengisi tenaga lompatan lalu lepaskan; jika terburu-buru atau menabrak rintangan (ban bekas/lumpur), karakter jatuh konyol.</li>
+          <li><b>Game Panjat Pinang:</b> Tujuan mencapai puncak tiang licin untuk mengambil hadiah sebelum waktu habis. Cara bermain: ketuk tombol kiri dan kanan bergantian; jika irama berantakan, karakter merosot turun karena pelumas.</li>
+          <li><b>Game Laundry Kucek Manual:</b> Tujuan membersihkan tumpukan pakaian kotor sebelum pelanggan marah. Cara bermain: tuang sabun, gesek-gesek jari/kursor bolak-balik di atas noda hingga berbusa dan bersih, bilas, lalu jemur sebelum hujan.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="cover-footer">
+      <button class="btn btn-primary" onclick="goScreen(2)">Lanjut →</button>
+      <button class="btn btn-red" onclick="goScreen(2)">Skip / Lewati &gt;&gt;</button>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN 2: INPUT NAMA PEMAIN -->
+<div id="screen-2" class="screen">
+  <div class="card-box">
+    <h2 style="margin:0 0 6px 0; color:#4a148c;">👤 Siapa Nama Pemain?</h2>
+    <p style="margin:0; font-size:13px; color:#555;">Nama wajib diisi dan akan <b>DIKUNCI PERMANEN</b> setelah disimpan untuk sesi ini.</p>
+    <input type="text" id="playerNameInput" class="input-name" placeholder="Ketik nama kamu di sini..." maxlength="18">
+    <div id="nameError" style="color:#c62828; font-size:13px; font-weight:700; min-height:18px;"></div>
+    <button class="btn btn-green" style="width:100%;" onclick="lockNameAndProceed()">Simpan &amp; Lanjut ke Avatar →</button>
+  </div>
+</div>
+
+<!-- HALAMAN 3: KUSTOMISASI AVATAR -->
+<div id="screen-3" class="screen">
+  <div class="cust-layout">
+    <div class="cust-preview">
+      <div id="previewNameTag" style="font-weight:900; font-size:16px; background:#0072ff; color:#fff; padding:4px 14px; border-radius:20px; margin-bottom:8px;">PEMAIN</div>
+      <canvas id="avatarPreviewCanvas" width="220" height="250"></canvas>
+      <div style="font-size:11px; color:#666; margin-top:4px;">Pratinjau Karakter Langsung</div>
+      <button class="btn btn-green btn-sm" style="margin-top:8px; width:100%;" onclick="goScreen(4)">Selesai &amp; Siap Mulai →</button>
+    </div>
+    <div class="cust-controls">
+      <h3 style="margin:0 0 10px 0; color:#0072ff;">🎨 Kustomisasi Avatar Lengkap</h3>
+      <div class="opt-group">
+        <label>Gender</label>
+        <div class="opt-row">
+          <div class="chip active" data-gender="male" onclick="setGender('male')">👦 Laki-laki</div>
+          <div class="chip" data-gender="female" onclick="setGender('female')">👧 Perempuan</div>
+        </div>
+      </div>
+      <div class="opt-group">
+        <label>Kepala &amp; Wajah (Upload Foto Sendiri / Gaya Rambut)</label>
+        <div class="opt-row" style="margin-bottom:6px;">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer; margin:0;">
+            📸 Upload Foto Wajah
+            <input type="file" id="faceUpload" accept="image/*" style="display:none;" onchange="handleFaceUpload(event)">
+          </label>
+          <button class="btn btn-red btn-sm" id="clearFaceBtn" style="display:none;" onclick="clearFacePhoto()">Hapus Foto</button>
+        </div>
+        <div class="opt-row" id="hairOptions">
+          <div class="chip active" onclick="setHair('short', this)">Pendek</div>
+          <div class="chip" onclick="setHair('long', this)">Panjang</div>
+          <div class="chip" onclick="setHair('cepol', this)">Cepol</div>
+          <div class="chip" onclick="setHair('hijab', this)">Berhijab</div>
+          <div class="chip" onclick="setHair('cap', this)">Topi</div>
+        </div>
+      </div>
+      <div class="opt-group">
+        <label>Pakaian &amp; Outfit</label>
+        <div class="opt-row" id="outfitOptions">
+          <div class="chip active" onclick="setOutfit('hoodie', this)">Hoodie</div>
+          <div class="chip" onclick="setOutfit('streetwear', this)">Streetwear</div>
+          <div class="chip" onclick="setOutfit('jaket', this)">Jaket</div>
+          <div class="chip" onclick="setOutfit('batik', this)">Batik</div>
+          <div class="chip" onclick="setOutfit('pangsi', this)">Pangsi</div>
+          <div class="chip" id="opt-dress" style="display:none;" onclick="setOutfit('dress', this)">Dress Cantik</div>
+          <div class="chip" id="opt-kebaya" style="display:none;" onclick="setOutfit('kebaya', this)">Kebaya Modern</div>
+        </div>
+      </div>
+      <div class="opt-group" style="display:flex; gap:16px; flex-wrap:wrap;">
+        <div>
+          <label>Warna Kulit</label>
+          <div class="opt-row" id="skinColors"></div>
+        </div>
+        <div>
+          <label>Warna Baju</label>
+          <div class="opt-row" id="shirtColors"></div>
+        </div>
+        <div>
+          <label>Celana / Rok</label>
+          <div class="opt-row" id="pantsColors"></div>
+        </div>
+        <div>
+          <label>Sepatu</label>
+          <div class="opt-row" id="shoeColors"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN 4: LAYAR SIAP MULAI -->
+<div id="screen-4" class="screen">
+  <div class="ready-grid">
+    <div style="text-align:center;">
+      <canvas id="readyAvatarCanvas" width="180" height="210"></canvas>
+      <div id="readyName" style="font-weight:900; font-size:18px; color:#11998e;"></div>
+      <button class="btn btn-blue btn-sm" style="margin-top:8px;" onclick="goScreen(3)">🎨 Ganti Outfit</button>
+    </div>
+    <div style="flex:1;">
+      <h2 style="margin:0 0 4px 0; color:#11998e;">Siap Menaklukkan 9 Level?</h2>
+      <p style="margin:0; font-size:13px; color:#555;">Selesaikan secara berurutan (No Skip Level). Setiap level diawali <b>Gerbang Matematika</b>!</p>
+      <div class="level-badges">
+        <div class="lvl-badge">1. Warung &amp; Mart</div>
+        <div class="lvl-badge">2. Balap Karung 17-an</div>
+        <div class="lvl-badge">3. Panjat Pinang 17-an</div>
+        <div class="lvl-badge">4. Laundry Kucek</div>
+        <div class="lvl-badge">5. Tahu Bulat Keliling</div>
+        <div class="lvl-badge">6. Servis AC</div>
+        <div class="lvl-badge">7. Halang Rintang</div>
+        <div class="lvl-badge">8. Lari Temple Run</div>
+        <div class="lvl-badge">9. Menyelinap Final</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%; font-size:22px; padding:14px;" onclick="startGameFullscreen()">🚀 MULAI SEKARANG</button>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN 5: ARENA PERMAINAN -->
+<div id="screen-5" class="screen">
+  <div class="hud-top">
+    <div class="hud-pill" id="hudLevel">Level 1/9</div>
+    <div class="hud-pill" id="hudObjective">Misi</div>
+    <div class="hud-pill" id="hudScore">Skor: 0 | ❤️ 3 | ⏱️ 60</div>
+    <button class="btn btn-blue btn-sm" style="pointer-events:auto;" onclick="pauseAndGoOutfit()">👕 Outfit</button>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="touch-controls">
+    <div class="dpad">
+      <div class="ctrl-btn" id="btnLeft">◀</div>
+      <div class="ctrl-btn" id="btnRight">▶</div>
+    </div>
+    <div class="action-pad">
+      <div class="ctrl-btn ctrl-btn-wide" id="btnAction">AKSI</div>
+      <div class="ctrl-btn" id="btnJump">▲</div>
+    </div>
+  </div>
+
+  <div id="math-gate">
+    <div class="gate-box">
+      <div style="font-weight:900; color:#e65100; font-size:15px;" id="gateTitle">🔒 GERBANG LEVEL 1</div>
+      <div style="font-size:13px; color:#555;">Pecahkan soal berikut untuk membuka pintu gerbang!</div>
+      <div class="gate-question" id="gateQuestion">5 + 7 = ?</div>
+      <div class="gate-choices" id="gateChoices"></div>
+      <div id="gateMsg" style="margin-top:10px; font-weight:800; color:#c62828; min-height:20px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN AKHIR: POSTER KELULUSAN -->
+<div id="screen-end" class="screen">
+  <div class="poster-card">
+    <div style="text-align:center;">
+      <canvas id="posterAvatarCanvas" width="170" height="200"></canvas>
+      <div style="font-size:11px; font-weight:800; color:#e65100;">by Abidmiftah</div>
+    </div>
+    <div class="poster-info">
+      <div class="poster-status status-win" id="posterStatus">LULUS TANTANGAN</div>
+      <h1 style="margin:0; font-size:28px; color:#e65100;">STAMBLE MART</h1>
+      <div style="font-size:18px; font-weight:900; margin:6px 0;" id="posterName">Pemain</div>
+      <div style="font-size:15px; font-weight:700; color:#444;">
+        Skor Akhir: <span id="posterScore" style="color:#e65100;">0</span><br>
+        Level Tercapai: <span id="posterLevel">1</span> / 9
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+        <button class="btn btn-wa" onclick="shareWhatsApp()">📲 Bagikan ke Status WhatsApp (WA)</button>
+        <button class="btn btn-blue btn-sm" onclick="goScreen(3)">🎨 Ganti Outfit</button>
+        <button class="btn btn-primary btn-sm" onclick="restartGame()">🔄 Main Lagi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const state = {
+  playerName: '',
+  nameLocked: false,
+  gender: 'male',
+  hair: 'short',
+  outfit: 'hoodie',
+  skinColor: '#f1c27d',
+  shirtColor: '#ff5722',
+  pantsColor: '#263238',
+  shoeColor: '#ffffff',
+  faceImg: null,
+  level: 1,
+  score: 0,
+  lives: 3,
+  timeLeft: 60,
+  paused: true,
+  inMathGate: false,
+  gameWon: false
+};
+
+const skinPalette = ['#fde0c8', '#f1c27d', '#d2a16d', '#8d5524'];
+const shirtPalette = ['#ff5722', '#2196f3', '#e91e63', '#4caf50', '#9c27b0', '#ffeb3b', '#222'];
+const pantsPalette = ['#263238', '#1565c0', '#5d4037', '#e91e63', '#ffffff'];
+const shoePalette = ['#ffffff', '#212121', '#e53935', '#ffeb3b'];
+
+const levelTitles = [
+  '1. Warung & Mart',
+  '2. Balap Karung 17-an',
+  '3. Panjat Pinang 17-an',
+  '4. Laundry Kucek',
+  '5. Tahu Bulat Keliling',
+  '6. Tukang Servis AC',
+  '7. Halang Rintang',
+  '8. Lari Temple Run',
+  '9. Menyelinap Final'
+];
+
+function initUI() {
+  const bg = document.getElementById('bg-anim');
+  const icons = ['🛒','🇮🇩','🥟','🎉','🧼','🔧','🏃','🏆','🏍️','🚙'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'bg-float';
+    el.textContent = icons[i % icons.length];
+    el.style.left = Math.random() * 95 + '%';
+    el.style.animationDuration = (6 + Math.random() * 6) + 's';
+    el.style.animationDelay = (-Math.random() * 8) + 's';
+    bg.appendChild(el);
+  }
+  renderPalette('skinColors', skinPalette, 'skinColor');
+  renderPalette('shirtColors', shirtPalette, 'shirtColor');
+  renderPalette('pantsColors', pantsPalette, 'pantsColor');
+  renderPalette('shoeColors', shoePalette, 'shoeColor');
+  drawAvatarPreview();
+}
+
+function renderPalette(containerId, colors, stateKey) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = '';
+  colors.forEach(col => {
+    const d = document.createElement('div');
+    d.className = 'color-dot' + (state[stateKey] === col ? ' active' : '');
+    d.style.background = col;
+    d.onclick = () => {
+      state[stateKey] = col;
+      c.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
+      d.classList.add('active');
+      drawAvatarPreview();
+    };
+    c.appendChild(d);
+  });
+}
+
+function goScreen(num) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (num === 'end') {
+    document.getElementById('screen-end').classList.add('active');
+    renderPoster();
+  } else {
+    document.getElementById('screen-' + num).classList.add('active');
+    if (num === 3) {
+      document.getElementById('previewNameTag').textContent = state.playerName || 'PEMAIN';
+      drawAvatarPreview();
+    }
+    if (num === 4) {
+      document.getElementById('readyName').textContent = state.playerName || 'PEMAIN';
+      drawAvatarOnCanvas(document.getElementById('readyAvatarCanvas'), 90, 185, 1.3);
+    }
+  }
+}
+
+function lockNameAndProceed() {
+  if (state.nameLocked) {
+    goScreen(3);
+    return;
+  }
+  const val = document.getElementById('playerNameInput').value.trim();
+  if (!val) {
+    document.getElementById('nameError').textContent = 'Nama pemain wajib diisi!';
+    return;
+  }
+  state.playerName = val;
+  state.nameLocked = true;
+  document.getElementById('playerNameInput').disabled = true;
+  goScreen(3);
+}
+
+function setGender(g) {
+  state.gender = g;
+  document.querySelectorAll('[data-gender]').forEach(el => el.classList.toggle('active', el.dataset.gender === g));
+  document.getElementById('opt-dress').style.display = g === 'female' ? 'inline-block' : 'none';
+  document.getElementById('opt-kebaya').style.display = g === 'female' ? 'inline-block' : 'none';
+  if (g === 'male' && (state.outfit === 'dress' || state.outfit === 'kebaya')) {
+    state.outfit = 'hoodie';
+  }
+  drawAvatarPreview();
+}
+function setHair(h, el) {
+  state.hair = h;
+  document.querySelectorAll('#hairOptions .chip').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  drawAvatarPreview();
+}
+function setOutfit(o, el) {
+  state.outfit = o;
+  document.querySelectorAll('#outfitOptions .chip').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  drawAvatarPreview();
+}
+function handleFaceUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      state.faceImg = img;
+      document.getElementById('clearFaceBtn').style.display = 'inline-flex';
+      drawAvatarPreview();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function clearFacePhoto() {
+  state.faceImg = null;
+  document.getElementById('clearFaceBtn').style.display = 'none';
+  document.getElementById('faceUpload').value = '';
+  drawAvatarPreview();
+}
+
+function drawAvatarPreview() {
+  drawAvatarOnCanvas(document.getElementById('avatarPreviewCanvas'), 110, 215, 1.5);
+}
+
+function drawAvatarOnCanvas(cvs, cx, footY, scale = 1, animPhase = 0, labelName = '') {
+  const ctx = cvs.getContext('2d');
+  if (cvs.id !== 'gameCanvas') ctx.clearRect(0, 0, cvs.width, cvs.height);
+  ctx.save();
+  ctx.translate(cx, footY);
+  ctx.scale(scale, scale);
+
+  const legSwing = Math.sin(animPhase) * 6;
+
+  ctx.fillStyle = state.pantsColor;
+  ctx.fillRect(-14, -36 + legSwing * 0.3, 10, 28);
+  ctx.fillRect(4, -36 - legSwing * 0.3, 10, 28);
+  ctx.fillStyle = state.shoeColor;
+  ctx.fillRect(-16, -10 + legSwing * 0.3, 14, 10);
+  ctx.fillRect(2, -10 - legSwing * 0.3, 14, 10);
+
+  ctx.fillStyle = state.shirtColor;
+  if (state.outfit === 'dress' || state.outfit === 'kebaya') {
+    ctx.beginPath();
+    ctx.moveTo(-18, -76);
+    ctx.lineTo(18, -76);
+    ctx.lineTo(28, -22);
+    ctx.lineTo(-28, -22);
+    ctx.closePath();
+    ctx.fill();
+    if (state.outfit === 'kebaya') {
+      ctx.strokeStyle = '#ffeb3b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  } else {
+    ctx.beginPath();
+    ctx.roundRect(-20, -78, 40, 46, 8);
+    ctx.fill();
+    if (state.outfit === 'batik') {
+      ctx.fillStyle = 'rgba(255,235,59,0.5)';
+      ctx.fillRect(-16, -68, 8, 8);
+      ctx.fillRect(4, -58, 8, 8);
+      ctx.fillRect(-6, -48, 8, 8);
+    } else if (state.outfit === 'hoodie') {
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(-10, -52, 20, 14);
+    } else if (state.outfit === 'pangsi') {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-2, -78, 4, 46);
+    }
+  }
+
+  ctx.fillStyle = state.skinColor;
+  ctx.fillRect(-28, -72 - legSwing * 0.3, 8, 28);
+  ctx.fillRect(20, -72 + legSwing * 0.3, 8, 28);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(0, -100, 22, 0, Math.PI * 2);
+  ctx.fillStyle = state.skinColor;
+  ctx.fill();
+  ctx.clip();
+
+  if (state.faceImg) {
+    ctx.drawImage(state.faceImg, -22, -122, 44, 44);
+  } else {
+    ctx.fillStyle = '#222';
+    ctx.beginPath();
+    ctx.arc(-8, -102, 3, 0, Math.PI * 2);
+    ctx.arc(8, -102, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -96, 8, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.fillStyle = state.hair === 'hijab' ? state.shirtColor : '#2d1e15';
+  if (!state.faceImg || state.hair === 'hijab' || state.hair === 'cap') {
+    if (state.hair === 'short') {
+      ctx.beginPath();
+      ctx.arc(0, -106, 22, Math.PI, 0);
+      ctx.fill();
+    } else if (state.hair === 'long') {
+      ctx.beginPath();
+      ctx.arc(0, -106, 23, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(-24, -106, 8, 34);
+      ctx.fillRect(16, -106, 8, 34);
+    } else if (state.hair === 'cepol') {
+      ctx.beginPath();
+      ctx.arc(0, -106, 22, Math.PI, 0);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -130, 10, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (state.hair === 'hijab') {
+      ctx.beginPath();
+      ctx.arc(0, -102, 26, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.fill();
+    } else if (state.hair === 'cap') {
+      ctx.fillStyle = '#e53935';
+      ctx.beginPath();
+      ctx.arc(0, -108, 22, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(-22, -109, 48, 6);
+    }
+  }
+
+  if (labelName) {
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.font = 'bold 11px sans-serif';
+    const w = ctx.measureText(labelName).width + 10;
+    ctx.fillRect(-w/2, -148, w, 16);
+    ctx.fillStyle = '#ffeb3b';
+    ctx.textAlign = 'center';
+    ctx.fillText(labelName, 0, -136);
+  }
+  ctx.restore();
+}
+
+function startGameFullscreen() {
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  goScreen(5);
+  initCanvasSize();
+  state.level = 1;
+  state.score = 0;
+  state.lives = 3;
+  startLevel(1);
+  if (!loopRunning) {
+    loopRunning = true;
+    requestAnimationFrame(gameLoop);
+  }
+}
+
+function pauseAndGoOutfit() {
+  state.paused = true;
+  goScreen(3);
+}
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+function initCanvasSize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', initCanvasSize);
+
+const keys = { left: false, right: false, jump: false, action: false };
+window.addEventListener('keydown', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+  if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') { keys.jump = true; onJumpPress(); }
+  if (e.code === 'KeyE' || e.code === 'Enter') { keys.action = true; onActionPress(); }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') { keys.jump = false; onJumpRelease(); }
+  if (e.code === 'KeyE' || e.code === 'Enter') keys.action = false;
+});
+
+function bindTouch(id, keyName, downFn, upFn) {
+  const el = document.getElementById(id);
+  const start = e => { e.preventDefault(); keys[keyName] = true; if (downFn) downFn(); };
+  const end = e => { e.preventDefault(); keys[keyName] = false; if (upFn) upFn(); };
+  el.addEventListener('touchstart', start, { passive: false });
+  el.addEventListener('mousedown', start);
+  el.addEventListener('touchend', end);
+  el.addEventListener('mouseup', end);
+  el.addEventListener('mouseleave', end);
+}
+bindTouch('btnLeft', 'left', () => onClimbTap('left'));
+bindTouch('btnRight', 'right', () => onClimbTap('right'));
+bindTouch('btnJump', 'jump', onJumpPress, onJumpRelease);
+bindTouch('btnAction', 'action', onActionPress);
+
+let mathAnswer = 0;
+function openMathGate(lvl) {
+  state.inMathGate = true;
+  state.paused = true;
+  document.getElementById('math-gate').classList.add('active');
+  document.getElementById('gateTitle').textContent = `🔒 GERBANG PEMBUKA LEVEL ${lvl}`;
+  document.getElementById('gateMsg').textContent = '';
+
+  const isMul = Math.random() > 0.45;
+  let a, b;
+  if (isMul) {
+    a = 2 + Math.floor(Math.random() * 8);
+    b = 2 + Math.floor(Math.random() * 8);
+    mathAnswer = a * b;
+    document.getElementById('gateQuestion').textContent = `${a} × ${b} = ?`;
+  } else {
+    a = 5 + Math.floor(Math.random() * 25);
+    b = 5 + Math.floor(Math.random() * 25);
+    mathAnswer = a + b;
+    document.getElementById('gateQuestion').textContent = `${a} + ${b} = ?`;
+  }
+
+  const opts = new Set([mathAnswer]);
+  while (opts.size < 4) {
+    opts.add(mathAnswer + Math.floor(Math.random() * 14) - 7);
+  }
+  const arr = Array.from(opts).sort(() => Math.random() - 0.5);
+  const c = document.getElementById('gateChoices');
+  c.innerHTML = '';
+  arr.forEach(val => {
+    const b = document.createElement('button');
+    b.className = 'gate-ans';
+    b.textContent = val;
+    b.onclick = () => {
+      if (val === mathAnswer) {
+        document.getElementById('math-gate').classList.remove('active');
+        state.inMathGate = false;
+        state.paused = false;
+        if (state.level === 5) speakTahuBulat();
+      } else {
+        document.getElementById('gateMsg').textContent = '❌ Salah! Coba lagi untuk membuka gerbang.';
+      }
+    };
+    c.appendChild(b);
+  });
+}
+
+let tahuInterval = null;
+function speakTahuBulat() {
+  stopTahuBulat();
+  const say = () => {
+    if (state.level !== 5 || state.paused || state.inMathGate) return;
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Tahu bulat, digoreng di mobil dina katel dadakan, lima ratusan!');
+      u.lang = 'id-ID';
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }
+  };
+  say();
+  tahuInterval = setInterval(say, 5200);
+}
+function stopTahuBulat() {
+  if (tahuInterval) { clearInterval(tahuInterval); tahuInterval = null; }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+let lvlData = {};
+let loopRunning = false;
+let lastTime = 0;
+
+function startLevel(lvl) {
+  stopTahuBulat();
+  state.level = lvl;
+  state.timeLeft = 65;
+  lvlData = {
+    px: 80, py: 0, vx: 0, vy: 0,
+    checkpoint: 0, progress: 0,
+    anim: 0, charge: 0, charging: false,
+    lastClimb: '', climbHeight: 0,
+    stains: 6, dirt: 100, bolts: 4,
+    sold: 0, coins: 0, lane: 1,
+    ai: [40, 60, 50],
+    guardX: 400, guardDir: 1,
+    objs: []
+  };
+  document.getElementById('hudLevel').textContent = levelTitles[lvl - 1];
+  updateHUD();
+  openMathGate(lvl);
+}
+
+function updateHUD() {
+  document.getElementById('hudScore').textContent = `Skor: ${state.score} | ❤️ ${state.lives} | ⏱️ ${Math.ceil(state.timeLeft)}`;
+}
+
+function winLevel() {
+  stopTahuBulat();
+  state.score += 100 + Math.ceil(state.timeLeft) * 2;
+  if (state.level >= 9) {
+    state.gameWon = true;
+    state.paused = true;
+    goScreen('end');
+  } else {
+    startLevel(state.level + 1);
+  }
+}
+
+function loseLife() {
+  state.lives--;
+  if (state.lives <= 0) {
+    stopTahuBulat();
+    state.gameWon = false;
+    state.paused = true;
+    goScreen('end');
+  } else {
+    lvlData.px = 80;
+    lvlData.py = 0;
+    lvlData.vy = 0;
+  }
+}
+
+function onJumpPress() {
+  if (state.paused || state.inMathGate) return;
+  if (state.level === 2) lvlData.charging = true;
+  if (state.level === 7 && lvlData.py === 0) lvlData.vy = -14;
+  if (state.level === 8) lvlData.lane = Math.max(0, lvlData.lane - 1);
+}
+function onJumpRelease() {
+  if (state.level === 2 && lvlData.charging) {
+    lvlData.charging = false;
+    if (lvlData.py === 0) {
+      lvlData.vy = -6 - lvlData.charge * 10;
+      lvlData.vx = 4 + lvlData.charge * 9;
+    }
+    lvlData.charge = 0;
+  }
+}
+function onClimbTap(side) {
+  if (state.paused || state.inMathGate || state.level !== 3) return;
+  if (lvlData.lastClimb !== side) {
+    lvlData.climbHeight += 18;
+    lvlData.lastClimb = side;
+  } else {
+    lvlData.climbHeight = Math.max(0, lvlData.climbHeight - 10);
+  }
+}
+function onActionPress() {
+  if (state.paused || state.inMathGate) return;
+  const L = state.level;
+  if (L === 1) {
+    lvlData.sold++;
+    state.score += 20;
+    if (lvlData.sold >= 6) winLevel();
+  } else if (L === 4) {
+    lvlData.stains = Math.max(0, lvlData.stains - 1);
+    state.score += 15;
+    if (lvlData.stains === 0) winLevel();
+  } else if (L === 5) {
+    lvlData.sold++;
+    state.score += 20;
+    if (lvlData.sold >= 5) winLevel();
+  } else if (L === 6) {
+    if (lvlData.dirt > 0) lvlData.dirt -= 25;
+    else { lvlData.bolts--; state.score += 25; }
+    if (lvlData.dirt <= 0 && lvlData.bolts <= 0) winLevel();
+  }
+}
+
+canvas.addEventListener('pointermove', e => {
+  if (state.paused || state.inMathGate) return;
+  if (e.buttons > 0 || e.pointerType === 'touch') {
+    if (state.level === 4 && Math.random() < 0.08) onActionPress();
+    if (state.level === 6 && Math.random() < 0.1) onActionPress();
+  }
+});
+
+function gameLoop(ts) {
+  const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+  lastTime = ts;
+
+  const W = canvas.width, H = canvas.height;
+  const groundY = H - 90;
+
+  if (!state.paused && !state.inMathGate) {
+    state.timeLeft -= dt;
+    if (state.timeLeft <= 0) loseLife();
+    updateHUD();
+  }
+
+  ctx.clearRect(0, 0, W, H);
+
+  const L = state.level;
+  if (L === 1) drawLevel1(W, H, groundY);
+  else if (L === 2) drawLevel2(W, H, groundY, dt);
+  else if (L === 3) drawLevel3(W, H, groundY, dt);
+  else if (L === 4) drawLevel4(W, H, groundY);
+  else if (L === 5) drawLevel5(W, H, groundY, dt);
+  else if (L === 6) drawLevel6(W, H, groundY);
+  else if (L === 7) drawLevel7(W, H, groundY, dt);
+  else if (L === 8) drawLevel8(W, H, groundY, dt);
+  else if (L === 9) drawLevel9(W, H, groundY, dt);
+
+  requestAnimationFrame(gameLoop);
+}
+
+function drawLevel1(W, H, groundY) {
+  document.getElementById('hudObjective').textContent = `Ambil & Layani Belanja: ${lvlData.sold}/6 (Tekan AKSI)`;
+  ctx.fillStyle = '#fff3e0'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#ef6c00'; ctx.fillRect(0, 0, W, 80);
+  ctx.fillStyle = '#8d6e63'; ctx.fillRect(0, groundY, W, 90);
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = '#455a64';
+    ctx.fillRect(160 + i * 160, groundY - 170, 110, 170);
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fillRect(170 + i * 160, groundY - 140, 90, 22);
+    ctx.fillStyle = '#4caf50';
+    ctx.fillRect(170 + i * 160, groundY - 100, 90, 22);
+  }
+  if (!state.paused) {
+    if (keys.left) lvlData.px = Math.max(40, lvlData.px - 5);
+    if (keys.right) lvlData.px = Math.min(W - 40, lvlData.px + 5);
+  }
+  drawAvatarOnCanvas(canvas, lvlData.px, groundY, 0.9, lvlData.anim += 0.1, state.playerName);
+}
+
+function drawLevel2(W, H, groundY, dt) {
+  document.getElementById('hudObjective').textContent = `Tahan & Lepas ▲ untuk Melompat! Finish →`;
+  ctx.fillStyle = '#87ceeb'; ctx.fillRect(0, 0, W, groundY);
+  ctx.fillStyle = '#7cb342'; ctx.fillRect(0, groundY, W, 90);
+  for (let x = 20; x < W; x += 90) {
+    ctx.fillStyle = '#e53935'; ctx.fillRect(x, 60, 40, 14);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x, 74, 40, 14);
+  }
+  for (let x = 50; x < W - 120; x += 80) {
+    ctx.fillStyle = x % 160 === 0 ? '#ff9800' : '#00bcd4';
+    ctx.beginPath(); ctx.arc(x, groundY - 26, 12, 0, Math.PI * 2); ctx.fill();
+  }
+  const finishX = W - 110;
+  ctx.fillStyle = '#fff'; ctx.fillRect(finishX, groundY - 90, 8, 90);
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText('🏍️', finishX + 12, groundY - 12);
+  ctx.fillText('🚙', finishX + 52, groundY - 12);
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(W * 0.45, groundY - 12, 16, 0, Math.PI * 2); ctx.fill();
+
+  if (!state.paused) {
+    if (lvlData.charging) lvlData.charge = Math.min(1, lvlData.charge + dt * 1.4);
+    lvlData.py += lvlData.vy;
+    lvlData.px += lvlData.vx;
+    if (lvlData.py < 0) lvlData.vy += 0.55;
+    else { lvlData.py = 0; lvlData.vy = 0; lvlData.vx = 0; }
+    lvlData.px = Math.max(40, Math.min(W - 30, lvlData.px));
+    if (lvlData.px > W * 0.5) lvlData.checkpoint = 1;
+    if (lvlData.px >= finishX && lvlData.checkpoint === 1) winLevel();
+  }
+  if (lvlData.charging) {
+    ctx.fillStyle = '#000'; ctx.fillRect(lvlData.px - 25, groundY - 135, 50, 10);
+    ctx.fillStyle = '#ffeb3b'; ctx.fillRect(lvlData.px - 25, groundY - 135, 50 * lvlData.charge, 10);
+  }
+  lvlData.ai.forEach((ax, i) => {
+    if (!state.paused) lvlData.ai[i] = Math.min(finishX - 20, ax + 0.6 + Math.random() * 0.8);
+    ctx.fillStyle = '#e91e63';
+    ctx.fillRect(lvlData.ai[i] - 10, groundY - 40, 20, 40);
+  });
+  drawAvatarOnCanvas(canvas, lvlData.px, groundY + lvlData.py, 0.85, 0, state.playerName);
+  ctx.fillStyle = '#a1887f';
+  ctx.fillRect(lvlData.px - 18, groundY + lvlData.py - 32, 36, 32);
+}
+
+function drawLevel3(W, H, groundY) {
+  document.getElementById('hudObjective').textContent = `Ketuk ◀ dan ▶ Bergantian dengan Cepat!`;
+  ctx.fillStyle = '#81d4fa'; ctx.fillRect(0, 0, W, groundY);
+  ctx.fillStyle = '#689f38'; ctx.fillRect(0, groundY, W, 90);
+  const cx = W / 2, topY = 95;
+  ctx.fillStyle = '#8d6e63'; ctx.fillRect(cx - 12, topY, 24, groundY - topY);
+  ctx.fillStyle = '#ff9800'; ctx.fillRect(cx - 90, topY, 180, 10);
+  ctx.fillStyle = '#e53935'; ctx.fillRect(cx, topY - 48, 36, 14);
+  ctx.fillStyle = '#fff'; ctx.fillRect(cx, topY - 34, 36, 14);
+  ctx.font = '24px sans-serif';
+  ctx.fillText('🏍️ 🚙 🚲 📦', cx - 68, topY + 30);
+
+  if (!state.paused) {
+    lvlData.climbHeight = Math.max(0, lvlData.climbHeight - 0.18);
+    if (groundY - lvlData.climbHeight <= topY + 28) winLevel();
+  }
+  drawAvatarOnCanvas(canvas, cx, groundY - lvlData.climbHeight, 0.85, lvlData.climbHeight * 0.1, state.playerName);
+}
+
+function drawLevel4(W, H, groundY) {
+  document.getElementById('hudObjective').textContent = `Gesek/Tekan AKSI Bersihkan Noda: sisa ${lvlData.stains}`;
+  ctx.fillStyle = '#e0f7fa'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#00838f'; ctx.fillRect(W/2 - 140, H/2 - 80, 280, 160);
+  ctx.fillStyle = '#fff'; ctx.fillRect(W/2 - 120, H/2 - 60, 240, 120);
+  for (let i = 0; i < lvlData.stains; i++) {
+    ctx.fillStyle = '#795548';
+    ctx.beginPath(); ctx.arc(W/2 - 75 + (i % 3) * 75, H/2 - 20 + Math.floor(i / 3) * 45, 22, 0, Math.PI * 2); ctx.fill();
+  }
+  drawAvatarOnCanvas(canvas, W/2 - 210, groundY, 0.9, 0, state.playerName);
+}
+
+function drawLevel5(W, H, groundY) {
+  document.getElementById('hudObjective').textContent = `Setir Mobil Tahu Bulat & Layani: ${lvlData.sold}/5 (AKSI)`;
+  ctx.fillStyle = '#90caf9'; ctx.fillRect(0, 0, W, groundY);
+  ctx.fillStyle = '#424242'; ctx.fillRect(0, groundY, W, 90);
+  ctx.fillStyle = '#ffeb3b';
+  for (let x = 0; x < W; x += 90) ctx.fillRect(x, groundY + 42, 46, 6);
+  if (!state.paused) {
+    if (keys.left) lvlData.px = Math.max(60, lvlData.px - 6);
+    if (keys.right) lvlData.px = Math.min(W - 80, lvlData.px + 6);
+  }
+  ctx.fillStyle = '#e53935'; ctx.fillRect(lvlData.px - 55, groundY - 45, 110, 45);
+  ctx.fillStyle = '#fff'; ctx.fillRect(lvlData.px - 45, groundY - 75, 50, 30);
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(lvlData.px - 35, groundY, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(lvlData.px + 35, groundY, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffeb3b'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('TAHU BULAT', lvlData.px - 40, groundY - 18);
+}
+
+function drawLevel6(W, H, groundY) {
+  document.getElementById('hudObjective').textContent = `Debu: ${lvlData.dirt}% | Baut: ${lvlData.bolts} (Gesek/AKSI)`;
+  ctx.fillStyle = '#eceff1'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(W/2 - 150, H/2 - 60, 300, 120);
+  ctx.strokeStyle = '#90a4ae'; ctx.lineWidth = 4; ctx.strokeRect(W/2 - 150, H/2 - 60, 300, 120);
+  if (lvlData.dirt > 0) {
+    ctx.fillStyle = `rgba(121,85,72,${lvlData.dirt / 100})`;
+    ctx.fillRect(W/2 - 130, H/2 - 30, 260, 60);
+  }
+  ctx.fillStyle = '#0288d1'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(lvlData.dirt > 0 ? 'Semprot Debu Filter!' : `Pasang ${lvlData.bolts} Baut!`, W/2, H/2 + 88);
+  ctx.textAlign = 'left';
+}
+
+function drawLevel7(W, H, groundY) {
+  document.getElementById('hudObjective').textContent = `Lewati Palu Raksasa menuju Garis Finish →`;
+  ctx.fillStyle = '#f8bbd0'; ctx.fillRect(0, 0, W, groundY);
+  ctx.fillStyle = '#7e57c2'; ctx.fillRect(0, groundY, W, 90);
+  const finishX = W - 90;
+  ctx.fillStyle = '#ffeb3b'; ctx.fillRect(finishX, groundY - 80, 14, 80);
+  const hx = W * 0.5, hy = groundY - 55 + Math.sin(Date.now() * 0.005) * 40;
+  ctx.fillStyle = '#d32f2f'; ctx.fillRect(hx - 20, hy, 40, 26);
+
+  if (!state.paused) {
+    if (keys.left) lvlData.px = Math.max(30, lvlData.px - 5);
+    if (keys.right) lvlData.px = Math.min(W - 30, lvlData.px + 5);
+    lvlData.py += lvlData.vy;
+    if (lvlData.py < 0) lvlData.vy += 0.6;
+    else { lvlData.py = 0; lvlData.vy = 0; }
+    if (Math.abs(lvlData.px - hx) < 28 && lvlData.py > -35) loseLife();
+    if (lvlData.px > W * 0.5) lvlData.checkpoint = 1;
+    if (lvlData.px >= finishX && lvlData.checkpoint === 1) winLevel();
+  }
+  drawAvatarOnCanvas(canvas, lvlData.px, groundY + lvlData.py, 0.85, 0, state.playerName);
+}
+
+function drawLevel8(W, H, groundY) {
+  document.getElementById('hudObjective').textContent = `Lari 3 Lajur! Kumpulkan Koin: ${lvlData.coins}/8`;
+  ctx.fillStyle = '#263238'; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#546e7a' : '#455a64';
+    ctx.fillRect(0, 140 + i * 90, W, 86);
+  }
+  if (!state.paused) {
+    if (keys.left) lvlData.px = Math.max(40, lvlData.px - 4);
+    if (keys.right) lvlData.px = Math.min(W - 40, lvlData.px + 4);
+    if (Math.random() < 0.03) {
+      lvlData.coins++;
+      state.score += 15;
+      if (lvlData.coins >= 8) winLevel();
+    }
+  }
+  drawAvatarOnCanvas(canvas, 140, 210 + lvlData.lane * 90, 0.75, Date.now() * 0.015, state.playerName);
+}
+
+function drawLevel9(W, H, groundY) {
+  document.getElementById('hudObjective').textContent = `Hindari Senter Penjaga & Ambil Piala Emas 🏆 →`;
+  ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#37474f'; ctx.fillRect(0, groundY, W, 90);
+  if (!state.paused) {
+    lvlData.guardX += lvlData.guardDir * 2.5;
+    if (lvlData.guardX > W - 200 || lvlData.guardX < 200) lvlData.guardDir *= -1;
+    if (keys.left) lvlData.px = Math.max(30, lvlData.px - 4);
+    if (keys.right) lvlData.px = Math.min(W - 30, lvlData.px + 4);
+    if (Math.abs(lvlData.px - lvlData.guardX) < 55) loseLife();
+    if (lvlData.px >= W - 100) winLevel();
+  }
+  ctx.fillStyle = 'rgba(255,235,59,0.28)';
+  ctx.beginPath();
+  ctx.moveTo(lvlData.guardX, groundY - 50);
+  ctx.lineTo(lvlData.guardX + lvlData.guardDir * 90, groundY);
+  ctx.lineTo(lvlData.guardX + lvlData.guardDir * 20, groundY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f44336'; ctx.fillRect(lvlData.guardX - 12, groundY - 60, 24, 60);
+  ctx.font = '42px sans-serif'; ctx.fillText('🏆', W - 95, groundY - 10);
+  drawAvatarOnCanvas(canvas, lvlData.px, groundY, 0.85, 0, state.playerName);
+}
+
+function renderPoster() {
+  document.getElementById('posterName').textContent = state.playerName || 'Pemain';
+  document.getElementById('posterScore').textContent = state.score;
+  document.getElementById('posterLevel').textContent = state.level;
+  const st = document.getElementById('posterStatus');
+  if (state.gameWon) {
+    st.textContent = 'LULUS TANTANGAN';
+    st.className = 'poster-status status-win';
+  } else {
+    st.textContent = 'GAGAL - COBA LAGI';
+    st.className = 'poster-status status-lose';
+  }
+  drawAvatarOnCanvas(document.getElementById('posterAvatarCanvas'), 85, 185, 1.25);
+}
+
+function shareWhatsApp() {
+  const statusTxt = state.gameWon ? 'LULUS TANTANGAN 🏆' : 'GAGAL - COBA LAGI';
+  const text = `Saya bermain STAMBLE MART by Abidmiftah!\nNama: ${state.playerName}\nSkor: ${state.score}\nLevel: ${state.level}/9\nStatus: ${statusTxt}\nAyo mainkan juga dan kalahkan skorku!`;
+  window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
+}
+
+function restartGame() {
+  startGameFullscreen();
+}
+
+initUI();
+</script>
+</body>
+</html>
